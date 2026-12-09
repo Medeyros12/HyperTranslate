@@ -18,7 +18,7 @@
               placeholder="Type or paste text here..."></textarea>
           </div>
           <div style="width: 40%;">
-            <span id=header2 style="font-size:20;font-weight:bold">Translated</span>
+            <span id=header2 style="font-size:20;font-weight:bold;font-family: --w7-font;">Translated</span>
             <textarea id="output" readonly class="form-control" style="width:100%;resize:none"></textarea>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px; justify-content: center; width: 17%;">
@@ -52,37 +52,37 @@
         <div style="display: flex; flex-direction: row; gap: 1%; width: 100%; justify-content: center; align-items: center;">
           <div style="display: flex; flex-direction: row; gap: 1%; width: 90%;">
             <div>
-            <span class="input-group-addon">Start Language</span>
+            <span class="input-group-addon" style="font-family: --w7-font;">Start Language</span>
             <input type="text" id=lang1 class="form-control" value=en>
           </div>
           <div class="input-group" style="float:right;margin:auto">
-            <span class="input-group-addon">End Language</span>
+            <span class="input-group-addon" style="font-family: --w7-font;">End Language</span>
             <input type="text" id=lang2 class="form-control" value="en">
           </div>
           <div class="input-group" style="display: flex; gap: 5px;">
-            <span class="input-group-addon">Translate</span>
+            <span class="input-group-addon" style="font-family: --w7-font;">Translate</span>
             <div class="numberbox">
               <input type="number" id=count class="form-control" value=4 min=2 max=100 step=1>
               <button class="arrow up" onclick="this.parentElement.firstElementChild.stepUp()">+</button>
               <button class="arrow down" onclick="this.parentElement.firstElementChild.stepDown()">–</button>
             </div>
-            <span class="input-group-addon">times</span>
+            <span class="input-group-addon" style="font-family: --w7-font;">times</span>
           </div>
         </div>
           </div>
         <br>
         <div>
-          <strong>Whoa! What service this sheet does?</strong>
+          <strong style="font-family: --w7-font;">Whoa! What service this sheet does?</strong>
         </div>
         <br>
         <div role="tooltip" style="min-width:50%; float:center" role=alert>
-          <br>This webpage takes text in any language, sends it through <a target="_blank"
-            href="https://translate.google.com">Google Translate</a> a bunch of times, and then outputs it in any language.
-          <br>The start and end language boxes only accept language codes from ISO-639-1. Get the list <a target="_blank"
-            href="https://cloud.google.com/translate/docs/languages"> here. </a>
-          <br>If you don't know what language you are pasting in, type "auto" into the start language field.
-          <br>To translate a TXT file, click <em>Translate TXT file</em>: it is loaded, translated and downloaded automatically. Long files are split into pieces, so they may take a while. You can also drop a .txt onto the input box to load it.
-          <br><br><strong>Not working?</strong> You may have exceeded your rate limit. Wait for a bit then try again. 
+          <br style="font-family: --w7-font;">This webpage takes text in any language, sends it through <a target="_blank"
+            href="https://translate.google.com" style="font-family: --w7-font;">Google Translate</a> a bunch of times, and then outputs it in any language.
+          <br style="font-family: --w7-font;">The start and end language boxes only accept language codes from ISO-639-1. Get the list <a target="_blank"
+            href="https://cloud.google.com/translate/docs/languages" style="font-family: --w7-font;"> here. </a>
+          <br style="font-family: --w7-font;">If you don't know what language you are pasting in, type "auto" into the start language field.
+          <br style="font-family: --w7-font;">To translate a TXT file, click <em style="font-family: --w7-font;">Translate TXT file</em>: it is loaded, translated and downloaded automatically. Long files are split into pieces, so they may take a while. You can also drop a .txt onto the input box to load it.
+          <br style="font-family: --w7-font;"><br style="font-family: --w7-font;"><strong style="font-family: --w7-font;">Not working?</strong> You may have exceeded your rate limit. Wait for a bit then try again. 
         </div>
       </div>
   </div>
