@@ -1,0 +1,258 @@
+<html>
+
+<head>
+  <title>Hypertranslate - Google Translate Fun</title>
+  <meta name="description" content="Play translation telephone using Google Translate">
+  <link id="favicon" rel="icon" href="../img/googletranslate.svg" type="image/x-icon">
+  <link rel="stylesheet" href="7_v2.css">
+</head>
+
+<body id=main>
+  <!-- The actual content -->
+  <div class=main>
+      <div id="content_main" style="width:100%; max-width:1200px;">
+        <div style="height: auto; display: flex; flex-direction: row; gap: 1%; width: 100%; align-items: stretch; justify-content: center;">
+          <div style="width: 40%;">
+            <span id=header1 style="font-size:20;font-weight:bold">Input</span>
+            <textarea autofocus id="input" class="form-control" style="width:100%;resize:none"
+              placeholder="Type or paste text here..."></textarea>
+          </div>
+          <div style="width: 40%;">
+            <span id=header2 style="font-size:20;font-weight:bold">Translated</span>
+            <textarea id="output" readonly class="form-control" style="width:100%;resize:none"></textarea>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; justify-content: center; width: 17%;">
+            <button class="default" onclick="trans_interface();" style="float:left;">
+              <span style="font-size:20">Translate!</span>
+            </button>
+            <button onclick="copy(document.getElementById('output'))" style="float:right;">
+              <span style="font-size:20">Copy!</span>
+            </button>
+            <td style="width:240px">
+              <button onclick="document.getElementById('txtfile').click();" style="float:right;">
+                <span style="font-size:20">Translate TXT file</span>
+              </button>
+              <input type="file" id="txtfile" accept=".txt,text/plain" style="display:none" onchange="loadTxtFile(this.files[0], true); this.value='';">
+            </td>
+            <button onclick="saveTxt()" style="float:right;">
+              <span style="font-size:20">Save TXT</span>
+            </button>
+          </div>
+        </div>
+    
+        <!-- the progres indicator -->
+        <div id="progressdiv" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="display:none">
+          <div id="progress" style="width:0%"></div>
+        </div>
+        <!-- where to output the language  list -->
+        <p id=langStack></p>
+    
+        <!-- The control buttons at the bottom -->
+        <br>
+        <div style="display: flex; flex-direction: row; gap: 1%; width: 100%; justify-content: center; align-items: center;">
+          <div style="display: flex; flex-direction: row; gap: 1%; width: 90%;">
+            <div>
+            <span class="input-group-addon">Start Language</span>
+            <input type="text" id=lang1 class="form-control" value=en>
+          </div>
+          <div class="input-group" style="float:right;margin:auto">
+            <span class="input-group-addon">End Language</span>
+            <input type="text" id=lang2 class="form-control" value="en">
+          </div>
+          <div class="input-group" style="display: flex; gap: 5px;">
+            <span class="input-group-addon">Translate</span>
+            <div class="numberbox">
+              <input type="number" id=count class="form-control" value=4 min=2 max=100 step=1>
+              <button class="arrow up" onclick="this.parentElement.firstElementChild.stepUp()">+</button>
+              <button class="arrow down" onclick="this.parentElement.firstElementChild.stepDown()">–</button>
+            </div>
+            <span class="input-group-addon">times</span>
+          </div>
+        </div>
+          </div>
+        <br>
+        <div>
+          <strong>Whoa! What service this sheet does?</strong>
+        </div>
+        <br>
+        <div role="tooltip" style="min-width:50%; float:center" role=alert>
+          <br>This webpage takes text in any language, sends it through <a target="_blank"
+            href="https://translate.google.com">Google Translate</a> a bunch of times, and then outputs it in any language.
+          <br>The start and end language boxes only accept language codes from ISO-639-1. Get the list <a target="_blank"
+            href="https://cloud.google.com/translate/docs/languages"> here. </a>
+          <br>If you don't know what language you are pasting in, type "auto" into the start language field.
+          <br>To translate a TXT file, click <em>Translate TXT file</em>: it is loaded, translated and downloaded automatically. Long files are split into pieces, so they may take a while. You can also drop a .txt onto the input box to load it.
+          <br><br><strong>Not working?</strong> You may have exceeded your rate limit. Wait for a bit then try again. 
+        </div>
+      </div>
+  </div>
+</body>
+
+</html>
+
+<script type="text/javascript" src="hypertranslate.js"></script>
+<script src=lang.js></script>
+
+<script>
+  var inputField = document.getElementById("input");
+  var outputField = document.getElementById("output");
+  var lang1 = document.getElementById("lang1");
+  var lang2 = document.getElementById("lang2");
+  var progressdiv = document.getElementById("progressdiv");
+  var progressbar = document.getElementById("progress");
+  var countField = document.getElementById("count");
+  var timeout = null;
+  var prevTime = 0;
+  var startTime = 0;
+  var prevdiffs = [];
+  var langs = [];
+  var autoSave = false;        // download the result when the current translation finishes
+  var pendingAutoSave = false; // set by the TXT button, consumed by trans_interface
+  var loadedFileName = "translated";
+
+  resize();
+
+
+  function update() {
+    inputField = document.getElementById("input");
+    outputField = document.getElementById("output");
+    lang1 = document.getElementById("lang1");
+    lang2 = document.getElementById("lang2");
+    progressdiv = document.getElementById("progressdiv");
+    progressbar = document.getElementById("progress");
+    countField = document.getElementById("count");
+  }
+
+  function trans_interface() {
+    autoSave = pendingAutoSave; pendingAutoSave = false;
+    update();
+    langs = [];
+    langs.push(lang1.value);
+    prevdiffs = [];
+
+    prevTime = new Date().getTime() / 1000;
+    startTime = prevTime;
+
+    progressdiv.style.display = "";
+    outputField.value = "Translating...";
+    clearTimeout(timeout);
+    //call the engine with the UI-specified variables
+    hypertranslateChunked(inputField.value, lang1.value, lang2.value, countField.value, function (msg) {
+      sweetAlert("Whoops!", msg + " Please update the settings and retry.", "error");
+    }, translate_failed, translate_progress, translate_complete);
+  }
+
+  function translate_failed() {
+    autoSave = false;
+    swal("Uh oh!", "An unexpected error occurred. \n\nThis can happen if you lose your internet connection\n" +
+      "or your input it is too long. \n\nTry checking your internet connection, splitting up your input into pieces and translating them separately, or trying again later.", "error");
+    outputField.value = "Translate Service Error. \n\n Please check your internet connection, and if that doesn't work, shorten the input, or try again later.";
+  }
+
+  //called when the engine finishes
+  function translate_complete(string) {
+    outputField.value = string;
+    if (autoSave) { autoSave = false; saveTxt(); }
+
+    var langStack = document.getElementById("langStack");
+    langStack.innerHTML = "Languages: " + getLanguageName(lang1.value);
+    //now loop through the list of langs and write to the <p> field.
+    for (var i = 1; i < langs.length; i++) {
+      langStack.innerHTML += " ➔ " + getLanguageName(langs[i]);
+    }
+  }
+  function translate_progress(prog, lang) {
+    if (lang) { langs.push(lang); }
+
+    progressbar.style.width = `${prog}%`;
+    //estimate time remaining from the elapsed time
+    var elapsed = new Date().getTime() / 1000 - startTime;
+    if (prog > 0 && prog < 100) {
+      var remaining = parseInt(elapsed / prog * (100 - prog));
+      var min = parseInt(remaining / 60);
+      remaining = parseInt(remaining % 60);
+      outputField.value = "Translating " + countField.value + " times... (" + parseInt(prog) + "%)\n Approx " + min + " min " + remaining + " sec remaining";
+    }
+
+    if (prog >= 100) {
+      //hide the progress bar again
+      timeout = setTimeout(function () {
+        progressdiv.style.display = "none";
+        progressbar.value = 0;
+      }, 5000);
+    }
+  }
+
+  // ---- TXT file support ----
+  function loadTxtFile(file, translateNow) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      update();
+      inputField.value = e.target.result;
+      loadedFileName = file.name.replace(/\.[^.]*$/, "");
+      if (translateNow) {
+        pendingAutoSave = true;
+        trans_interface();
+      }
+    };
+    reader.onerror = function () {
+      swal("Oops!", "Could not read that file.", "error");
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function saveTxt() {
+    update();
+    if (!outputField.value) {
+      swal("Nothing to save!", "Translate something first.", "error");
+      return;
+    }
+    var blob = new Blob([outputField.value], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = loadedFileName + "_hypertranslated.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  // drag & drop a .txt onto the input box to load it (without translating)
+  document.getElementById("input").addEventListener("dragover", function (e) { e.preventDefault(); });
+  document.getElementById("input").addEventListener("drop", function (e) {
+    e.preventDefault();
+    if (e.dataTransfer.files.length > 0) loadTxtFile(e.dataTransfer.files[0], false);
+  });
+
+  function resize() {
+    try{
+      inputField.style.height = (window.innerHeight - 220) / 3;
+      outputField.style.height = (window.innerHeight - 220) / 3;
+      document.getElementById("jumbotron").style.padding = window.innerHeight / 20;
+      var width = document.getElementById("main").scrollWidth;
+      var colcount = width / 324;
+      colcount = parseInt(colcount);
+      if (colcount == 1) {
+        inputField.style.height = (window.innerHeight) / 6;
+        outputField.style.height = (window.innerHeight) / 6;
+      }
+    }
+    catch(e){}
+  }
+
+
+  function copySuccess(textToCopy) {
+    sweetAlert("Copied!", "Copied \"" + textToCopy + "\"", "success");
+  }
+  function copyFailed() {
+    swal("Copy Failed!", "Either there is nothing to copy, or you are using a mobile device.\nIf you are using a mobile device, please select and copy manually. Sorry!", "error");
+  }
+
+  //get a window listener for responsive sizing of input/output fields
+  window.addEventListener('resize', resize);
+</script>
+<script src="../sweetalert.min.js"></script>
+<script src="../statistics.js" url="https://bit.ly/3fWU5Xv"></script> 
+<script src="../delayedlayout.js" target="content_main"></script>
+<script src="../delayedload.js"></script>
