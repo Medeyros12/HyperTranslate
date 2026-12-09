@@ -32,6 +32,7 @@
   --w7-bl-bd: #0006;
   --w7-blt-size: 18px;
   --w7-blt-offset: 1em;
+  font-family: --w7-font;
 }
 [role="tooltip"] {
   background: linear-gradient(to bottom, #fff, var(--w7-el-bg-s-1));
